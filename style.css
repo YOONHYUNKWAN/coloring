@@ -18,6 +18,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tab{width:64px;height:48px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);color:var(--sub);display:grid;place-items:center}
 .tab svg{width:26px;height:26px}
 .tab.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.gbar{display:flex;gap:8px;align-items:center}
+.tab.back{flex:0 0 auto}
+.grid.cats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+@media (min-width:700px){.grid.cats{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}}
+.card-c{display:block;width:100%;background:#fff;border-radius:20px;border:2px solid var(--line);padding:6px;position:relative;overflow:hidden}
+.card-c:active{transform:scale(.97)}
+.card-c .mosaic{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.card-c .mosaic img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;display:block;background:#fff;border-radius:10px;border:1px solid #F6E6EE}
+.card-c .mosaic.one{grid-template-columns:1fr}
+.card-c .mosaic.one img{aspect-ratio:3/4;padding:12%}
+.card-c .dot{position:absolute;right:10px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px #fff}
 .grid{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px calc(var(--sr) + 14px) calc(var(--sb) + 20px) calc(var(--sl) + 14px);
   display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content}
 @media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}

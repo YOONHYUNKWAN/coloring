@@ -59,41 +59,65 @@ const DB = {
 };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-/* ── 도안 고르기 ── */
-let PAGES = [], tab = "all";
+/* ── 도안 고르기: 첫 화면 = 종류, 누르면 그 종류 도안 ── */
+const CATS = [["tinyping", "티니핑"], ["princess", "공주"], ["unicorn", "유니콘"], ["pet", "고양이 강아지 토끼"], ["sea", "바다 동물"],
+  ["dinosaur", "공룡"], ["flower", "꽃 나비 곤충"], ["car", "자동차"], ["vehicle", "비행기 기차"], ["robot", "로봇"],
+  ["cake", "케이크"], ["fruit", "과일"], ["flag", "국기"], ["number", "숫자 색칠"]];
+let PAGES = [], tab = "all", cat = null;
 const thumbURL = {};
 async function loadPages() {
   PAGES = await (await fetch("pages.json")).json();
   await renderGrid();
 }
+function card(cls, label, onclick) {
+  const b = document.createElement("button");
+  b.className = cls;
+  b.setAttribute("aria-label", label);
+  b.onclick = onclick;
+  return b;
+}
+function img(src) { const im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; im.src = src; return im; }
 async function renderGrid() {
   const keys = new Set(await DB.keys());
-  const list = tab === "all" ? PAGES : PAGES.filter((p) => keys.has(p.id));
   const g = $("grid");
   g.innerHTML = "";
+  const home = tab === "all" && !cat;
+  g.classList.toggle("cats", home);
+  $("gBack").hidden = !(tab === "all" && cat);
+  if (home) {
+    for (const [id, name] of CATS) {
+      const ps = PAGES.filter((p) => (p.cat || "tinyping") === id);
+      if (!ps.length) continue;
+      const b = card("card-c", name, () => { cat = id; renderGrid(); $("grid").scrollTop = 0; });
+      const m = document.createElement("div");
+      m.className = ps.length >= 4 ? "mosaic" : "mosaic one";
+      for (const p of ps.slice(0, ps.length >= 4 ? 4 : 1)) m.appendChild(img(`img/thumb/${p.id}.jpg`));
+      b.appendChild(m);
+      if (ps.some((p) => keys.has(p.id))) { const d = document.createElement("i"); d.className = "dot"; b.appendChild(d); }
+      g.appendChild(b);
+    }
+    return;
+  }
+  const list = tab === "all" ? PAGES.filter((p) => (p.cat || "tinyping") === cat) : PAGES.filter((p) => keys.has(p.id));
   for (const p of list) {
-    const b = document.createElement("button");
-    b.className = "card-p";
-    const im = document.createElement("img");
-    im.loading = "lazy";
-    im.alt = "";
+    const b = card("card-p", p.name, () => openPage(p));
+    const im = img(`img/thumb/${p.id}.jpg`);
     if (keys.has(p.id)) {
       const w = await DB.get(p.id);
       if (w && w.thumb) { if (thumbURL[p.id]) URL.revokeObjectURL(thumbURL[p.id]); thumbURL[p.id] = URL.createObjectURL(w.thumb); im.src = thumbURL[p.id]; }
-      else im.src = `img/thumb/${p.id}.jpg`;
-    } else im.src = `img/thumb/${p.id}.jpg`;
-    b.setAttribute("aria-label", p.name);
+    }
     b.appendChild(im);
     if (keys.has(p.id)) { const d = document.createElement("i"); d.className = "dot"; b.appendChild(d); }
-    b.onclick = () => openPage(p);
     g.appendChild(b);
   }
 }
 document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
   tab = t.dataset.tab;
+  if (tab === "all") cat = null;
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
   renderGrid();
 });
+$("gBack").onclick = () => { cat = null; renderGrid(); };
 
 /* ── 색칠 화면 ── */
 const cPaint = $("cPaint"), cStroke = $("cStroke"), imgLine = $("imgLine"), stage = $("stage"), area = $("area");
@@ -715,6 +739,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) saveW
 
 document.querySelector('.tab[data-tab="all"]').innerHTML = IC.all;
 document.querySelector('.tab[data-tab="mine"]').innerHTML = IC.heart;
+$("gBack").innerHTML = IC.back;
 $("askNo").innerHTML = IC.x;
 $("askYes").innerHTML = IC.check;
 buildChrome();
