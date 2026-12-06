@@ -21,19 +21,18 @@
 <section id="gallery" class="view">
   <header class="gbar">
     <div class="tabs" role="tablist">
-      <button class="tab on" data-tab="all" role="tab">전체 <span id="cntAll"></span></button>
-      <button class="tab" data-tab="mine" role="tab">내 그림 <span id="cntMine"></span></button>
+      <button class="tab on" data-tab="all" role="tab" aria-label="전체"></button>
+      <button class="tab" data-tab="mine" role="tab" aria-label="내 그림"></button>
     </div>
   </header>
   <div id="grid" class="grid"></div>
-  <p id="empty" class="empty" hidden>아직 칠한 그림이 없어요</p>
 </section>
 
 <!-- 색칠 -->
 <section id="paint" class="view" hidden>
   <header class="pbar">
     <button class="ib" id="bBack" aria-label="뒤로"></button>
-    <span id="title" class="title"></span>
+    <span class="title"></span>
     <button class="ib" id="bUndo" aria-label="되돌리기"></button>
     <button class="ib" id="bRedo" aria-label="다시"></button>
     <button class="ib" id="bRef" aria-label="원래 색 보기"></button>
@@ -63,8 +62,8 @@
     <div class="card">
       <p id="askText"></p>
       <div class="row">
-        <button id="askNo" class="btn">아니요</button>
-        <button id="askYes" class="btn main">네</button>
+        <button id="askNo" class="btn" aria-label="아니요"></button>
+        <button id="askYes" class="btn main" aria-label="네"></button>
       </div>
     </div>
   </div>

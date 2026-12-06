@@ -15,18 +15,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* 도안 고르기 */
 .gbar{padding:calc(var(--st) + 12px) calc(var(--sr) + 16px) 10px calc(var(--sl) + 16px);background:var(--bg);flex:0 0 auto}
 .tabs{display:flex;gap:8px}
-.tab{padding:10px 18px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);font-size:17px;font-weight:600;color:var(--sub)}
+.tab{width:64px;height:48px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);color:var(--sub);display:grid;place-items:center}
+.tab svg{width:26px;height:26px}
 .tab.on{background:var(--pink);border-color:var(--pink);color:#fff}
-.tab span{font-weight:500;opacity:.8;font-size:14px}
 .grid{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px calc(var(--sr) + 14px) calc(var(--sb) + 20px) calc(var(--sl) + 14px);
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;align-content:start}
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content}
 @media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}
-.card-p{background:var(--panel);border-radius:18px;border:1.5px solid var(--line);padding:8px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.card-p{display:block;width:100%;background:#fff;border-radius:16px;border:1.5px solid var(--line);padding:4px;position:relative;overflow:hidden}
 .card-p:active{transform:scale(.97)}
-.card-p img{width:100%;aspect-ratio:3/4;object-fit:contain;display:block}
-.card-p b{font-size:14px;font-weight:600;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.card-p .dot{width:8px;height:8px;border-radius:50%;background:var(--pink);display:inline-block;margin-left:4px;vertical-align:2px}
-.empty{text-align:center;color:var(--sub);font-size:17px;margin-top:20vh}
+.card-p img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;display:block}
+.card-p .dot{position:absolute;right:9px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px #fff}
 
 /* 색칠 화면 */
 .pbar{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:calc(var(--st) + 4px) calc(var(--sr) + 6px) 4px calc(var(--sl) + 6px);background:var(--panel);border-bottom:1.5px solid var(--line)}
@@ -36,8 +34,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ib svg{width:26px;height:26px}
 .ib.off{opacity:.3}
 
-.area{flex:1;position:relative;overflow:hidden;touch-action:none;background:#F7EEF2}
-.stage{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;box-shadow:0 0 0 1px #EBD9E1}
+.area{flex:1;position:relative;overflow:hidden;touch-action:none;background:#fff}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff}
 .stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #imgLine{-webkit-user-drag:none}
 .fit{position:absolute;right:calc(var(--sr) + 12px);top:12px;width:48px;height:48px;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center}
@@ -57,8 +55,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sw.rainbow{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red);overflow:hidden}
 .sw.rainbow input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
 .tools{grid-area:tools;display:flex;justify-content:space-around;gap:2px}
-.tool{flex:1;max-width:76px;height:64px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:600;color:var(--sub)}
-.tool svg{width:34px;height:34px}
+.tool{flex:1;max-width:76px;height:58px;border-radius:14px;display:grid;place-items:center}
+.tool svg{width:40px;height:40px}
 .tool.on{background:var(--pinkSoft);color:var(--ink)}
 
 /* 큰 화면(아이패드·가로) — 왼쪽 도구, 오른쪽 색 */
@@ -69,10 +67,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .area{grid-area:area}
   .dock{display:contents}
   .tools{grid-area:tools;flex-direction:column;justify-content:flex-start;padding:10px 8px calc(var(--sb) + 10px) calc(var(--sl) + 8px);background:var(--panel);border-right:1.5px solid var(--line);overflow-y:auto}
-  .tool{max-width:none;flex:0 0 auto;height:78px;font-size:13px}
-  .tool svg{width:40px;height:40px}
+  .tool{max-width:none;flex:0 0 auto;height:72px}
+  .tool svg{width:46px;height:46px}
   .sizes{grid-area:side;align-self:start;z-index:1;flex-direction:row;flex-wrap:wrap;justify-content:center;border-right:0;padding:10px 6px 8px;border-bottom:1.5px solid var(--line);background:var(--panel)}
-  .palette{grid-area:side;flex-wrap:wrap;overflow-y:auto;overflow-x:hidden;align-content:flex-start;justify-content:center;padding:120px 10px calc(var(--sb) + 12px);background:var(--panel);border-left:1.5px solid var(--line);gap:10px}
+  .palette{grid-area:side;flex-wrap:wrap;overflow-y:auto;overflow-x:hidden;align-content:flex-start;justify-content:center;padding:132px 10px calc(var(--sb) + 12px);background:var(--panel);border-left:1.5px solid var(--line);gap:10px}
   .sw{width:46px;height:46px}
   .sz{width:52px;height:48px}
 }
@@ -80,8 +78,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .modal{position:fixed;inset:0;background:rgba(40,20,30,.45);display:grid;place-items:center;z-index:20;padding:20px}
 #refBox img{max-width:min(92vw,520px);max-height:80vh;border-radius:20px;background:#fff;padding:10px}
 .card{background:#fff;border-radius:20px;padding:22px 20px 16px;width:min(86vw,340px);text-align:center}
-.card p{font-size:18px;font-weight:600;margin:4px 0 18px}
+.card p{margin:4px 0 18px;color:var(--ink)}
+.card p svg{width:56px;height:56px}
 .row{display:flex;gap:10px}
-.btn{flex:1;height:50px;border-radius:14px;border:1.5px solid var(--line);font-size:17px;font-weight:600}
+.btn{flex:1;height:56px;border-radius:14px;border:1.5px solid var(--line);display:grid;place-items:center}
+.btn svg{width:30px;height:30px}
 .btn.main{background:var(--pink);border-color:var(--pink);color:#fff}
-.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 160px);transform:translateX(-50%);background:rgba(40,20,30,.85);color:#fff;padding:12px 20px;border-radius:999px;font-size:16px;z-index:30;white-space:nowrap}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(40,20,30,.8);color:#fff;padding:14px;border-radius:24px;z-index:30;display:grid;place-items:center;pointer-events:none}
+.toast svg{width:40px;height:40px}
+.toast .tsw{display:block;width:56px;height:56px;border-radius:50%;border:3px solid #fff}
