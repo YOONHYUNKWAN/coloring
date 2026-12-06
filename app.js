@@ -61,8 +61,10 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 /* ── 도안 고르기: 첫 화면 = 종류, 누르면 그 종류 도안 ── */
 const CATS = [["tinyping", "티니핑"], ["princess", "공주"], ["unicorn", "유니콘"], ["pet", "고양이 강아지 토끼"], ["sea", "바다 동물"],
-  ["dinosaur", "공룡"], ["flower", "꽃 나비 곤충"], ["car", "자동차"], ["vehicle", "비행기 기차"], ["robot", "로봇"],
-  ["cake", "케이크"], ["fruit", "과일"], ["flag", "국기"], ["number", "숫자 색칠"]];
+  ["dinosaur", "공룡"], ["flower", "꽃 나비 곤충"], ["vehicle", "비행기 기차"], ["etc", "기타"]];
+// 장 수가 적은 종류는 '기타' 한 묶음으로
+const ETC = new Set(["car", "robot", "cake", "fruit", "flag", "number"]);
+const catOf = (p) => { const c = p.cat || "tinyping"; return ETC.has(c) ? "etc" : c; };
 let PAGES = [], tab = "all", cat = null;
 const thumbURL = {};
 async function loadPages() {
@@ -86,7 +88,7 @@ async function renderGrid() {
   $("gBack").hidden = !(tab === "all" && cat);
   if (home) {
     for (const [id, name] of CATS) {
-      const ps = PAGES.filter((p) => (p.cat || "tinyping") === id);
+      const ps = PAGES.filter((p) => catOf(p) === id);
       if (!ps.length) continue;
       const b = card("card-c", name, () => { cat = id; renderGrid(); $("grid").scrollTop = 0; });
       const m = document.createElement("div");
@@ -98,7 +100,7 @@ async function renderGrid() {
     }
     return;
   }
-  const list = tab === "all" ? PAGES.filter((p) => (p.cat || "tinyping") === cat) : PAGES.filter((p) => keys.has(p.id));
+  const list = tab === "all" ? PAGES.filter((p) => catOf(p) === cat) : PAGES.filter((p) => keys.has(p.id));
   for (const p of list) {
     const b = card("card-p", p.name, () => openPage(p));
     const im = img(`img/thumb/${p.id}.jpg`);
