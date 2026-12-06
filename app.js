@@ -19,17 +19,13 @@ const IC = {
 };
 // 도구 아이콘: --c 자리는 지금 고른 색
 const TOOLS = [
-  { id: "pencil", name: "색연필", size: 0.75, alpha: 1,
-    svg: '<svg viewBox="0 0 40 40"><path d="M8 32l3-9 17-17 6 6-17 17z" fill="#F6E3C6" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><path d="M28 6l6 6 2-2a2 2 0 0 0 0-3l-3-3a2 2 0 0 0-3 0z" fill="var(--c)" stroke="#6B5048" stroke-width="1.6"/><path d="M8 32l3-9 6 6z" fill="var(--c)" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
-  { id: "crayon", name: "크레파스", size: 1.25, alpha: 1,
-    svg: '<svg viewBox="0 0 40 40"><path d="M9 31l2-7 15-15 6 6-15 15z" fill="var(--c)" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 20l6 6M19 16l6 6" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M9 31l2-7 5 5z" fill="var(--c)" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
-  { id: "pen", name: "사인펜", size: 0.6, alpha: 1,
-    svg: '<svg viewBox="0 0 40 40"><path d="M12 28l14-14 5 5-14 14z" fill="#fff" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><path d="M26 14l4-4a2.5 2.5 0 0 1 3.5 0l1.5 1.5a2.5 2.5 0 0 1 0 3.5l-4 4z" fill="var(--c)" stroke="#6B5048" stroke-width="1.6"/><path d="M12 28l-4 6 6-4z" fill="var(--c)" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
-  { id: "marker", name: "형광펜", size: 1.7, alpha: 0.45,
-    svg: '<svg viewBox="0 0 40 40"><path d="M14 26l12-12 6 6-12 12z" fill="#fff" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 26l-6 2 2 4 4 0 6-4z" fill="var(--c)" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><rect x="25" y="6" width="9" height="8" rx="2" transform="rotate(45 29.5 10)" fill="var(--c)" stroke="#6B5048" stroke-width="1.6"/></svg>' },
-  { id: "glitter", name: "반짝이", size: 1.6, alpha: 1,
+  { id: "glitter", name: "반짝펜", size: 1.6, alpha: 1,
     svg: '<svg viewBox="0 0 40 40"><path d="M18 5l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="var(--c)" stroke="#6B5048" stroke-width="1.4" stroke-linejoin="round"/><path d="M31 24l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="var(--c)" stroke="#6B5048" stroke-width="1.2" stroke-linejoin="round"/><circle cx="9" cy="31" r="2.2" fill="var(--c)" stroke="#6B5048" stroke-width="1.2"/></svg>' },
-  { id: "fill", name: "물감통", size: 0, alpha: 1,
+  { id: "pen", name: "펜", size: 0.7, alpha: 1,
+    svg: '<svg viewBox="0 0 40 40"><path d="M12 28l14-14 5 5-14 14z" fill="#fff" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><path d="M26 14l4-4a2.5 2.5 0 0 1 3.5 0l1.5 1.5a2.5 2.5 0 0 1 0 3.5l-4 4z" fill="var(--c)" stroke="#6B5048" stroke-width="1.6"/><path d="M12 28l-4 6 6-4z" fill="var(--c)" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
+  { id: "rainbow", name: "무지개펜", size: 0.8, alpha: 1,
+    svg: '<svg viewBox="0 0 40 40"><defs><linearGradient id="rbg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4B4B"/><stop offset=".2" stop-color="#FF9F1C"/><stop offset=".4" stop-color="#FFE14D"/><stop offset=".6" stop-color="#4CD964"/><stop offset=".8" stop-color="#3FA9F5"/><stop offset="1" stop-color="#9B59F6"/></linearGradient></defs><path d="M12 28l14-14 5 5-14 14z" fill="url(#rbg)" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><path d="M26 14l4-4a2.5 2.5 0 0 1 3.5 0l1.5 1.5a2.5 2.5 0 0 1 0 3.5l-4 4z" fill="#fff" stroke="#6B5048" stroke-width="1.6"/><path d="M12 28l-4 6 6-4z" fill="#FF4B4B" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
+  { id: "fill", name: "페인트", size: 0, alpha: 1,
     svg: '<svg viewBox="0 0 40 40"><path d="M7 17l11-11 13 13-11 11a3 3 0 0 1-4 0l-9-9a3 3 0 0 1 0-4z" fill="#fff" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 20h22l-9.5 10a3 3 0 0 1-4 0z" fill="var(--c)"/><path d="M33 22c2 3 3 5 3 6.5a3 3 0 0 1-6 0c0-1.5 1-3.5 3-6.5z" fill="var(--c)" stroke="#6B5048" stroke-width="1.4"/></svg>' },
   { id: "eraser", name: "지우개", size: 1.6, alpha: 1,
     svg: '<svg viewBox="0 0 40 40"><path d="M6 25l14-14 12 12-9 9h-8z" fill="#FFD6E3" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 25l7 7h2l6-6-8-8z" fill="#fff" stroke="#6B5048" stroke-width="1.6" stroke-linejoin="round"/><path d="M23 32h11" stroke="#6B5048" stroke-width="1.6" stroke-linecap="round"/></svg>' },
@@ -39,8 +35,9 @@ const COLORS = ["#E53935", "#FF7043", "#FB8C00", "#FDD835", "#FFF176", "#9CCC65"
   "#FFCCBC", "#F2C9A0", "#A1887F", "#6D4C41", "#9E9E9E", "#212121", "#FFFFFF", "#D4AF37"];
 const SIZES = [14, 26, 44, 70];   // 캔버스 픽셀(도안 높이 1600 기준, 휴대폰에선 약 1/4로 보임)
 
-const st = { tool: "pencil", color: "#F06292", size: 1, page: null };
+const st = { tool: "pen", color: "#F06292", size: 1, page: null };
 try { Object.assign(st, JSON.parse(localStorage.getItem("coloring.pref") || "{}")); } catch (e) {}
+if (!TOOLS.some((t) => t.id === st.tool)) st.tool = "pen";      // 없앤 도구(색연필 등)를 쓰던 사람
 const savePref = () => localStorage.setItem("coloring.pref", JSON.stringify({ tool: st.tool, color: st.color, size: st.size }));
 
 /* ── 저장소(IndexedDB) ── */
@@ -128,13 +125,13 @@ function buildChrome() {
     b.style.background = c;
     b.dataset.c = c;
     b.setAttribute("aria-label", c);
-    b.onclick = () => { st.color = c; if (st.tool === "eraser") st.tool = "pencil"; savePref(); syncChrome(); };
+    b.onclick = () => { st.color = c; if (st.tool === "eraser" || st.tool === "rainbow") st.tool = "pen"; savePref(); syncChrome(); };
     pal.appendChild(b);
   }
   const rb = document.createElement("label");
   rb.className = "sw rainbow";
   rb.innerHTML = '<input type="color" aria-label="다른 색">';
-  rb.querySelector("input").oninput = (e) => { st.color = e.target.value.toUpperCase(); if (st.tool === "eraser") st.tool = "pencil"; savePref(); syncChrome(); };
+  rb.querySelector("input").oninput = (e) => { st.color = e.target.value.toUpperCase(); if (st.tool === "eraser" || st.tool === "rainbow") st.tool = "pen"; savePref(); syncChrome(); };
   pal.appendChild(rb);
   const sz = $("sizes");
   sz.innerHTML = "";
@@ -150,12 +147,12 @@ function buildChrome() {
 }
 function syncChrome() {
   document.querySelectorAll(".tool").forEach((b) => b.classList.toggle("on", b.dataset.tool === st.tool));
-  document.querySelectorAll(".sw[data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === st.color && st.tool !== "eraser"));
+  document.querySelectorAll(".sw[data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === st.color && st.tool !== "eraser" && st.tool !== "rainbow"));
   const custom = !COLORS.includes(st.color);
   const rb = document.querySelector(".sw.rainbow");
-  if (rb) { rb.classList.toggle("on", custom && st.tool !== "eraser"); rb.style.background = custom ? st.color : ""; }
+  if (rb) { rb.classList.toggle("on", custom && st.tool !== "eraser" && st.tool !== "rainbow"); rb.style.background = custom ? st.color : ""; }
   document.querySelectorAll(".sz").forEach((b, i) => b.classList.toggle("on", i === st.size));
-  document.querySelectorAll(".sz i").forEach((i) => i.style.background = st.tool === "eraser" ? "#B9A3AE" : st.color);
+  document.querySelectorAll(".sz i").forEach((i) => i.style.background = st.tool === "eraser" ? "#B9A3AE" : st.tool === "rainbow" ? "conic-gradient(#FF4B4B,#FFE14D,#4CD964,#3FA9F5,#9B59F6,#FF4B4B)" : st.color);
   $("tools").style.setProperty("--c", st.color);
   $("sizes").style.opacity = st.tool === "fill" ? 0.35 : 1;
   $("bUndo").classList.toggle("off", !undoStack.length);
@@ -184,6 +181,8 @@ async function openPage(p) {
     if (Array.isArray(w.sp)) sparkles = w.sp;
   }
   $("refImg").src = p.ref ? `img/ref/${p.id}.jpg` : "";
+  $("miniImg").src = $("refImg").src;
+  $("bMini").hidden = !p.ref;
   $("bRef").hidden = !p.ref;
   fitView();
   syncChrome();
@@ -214,26 +213,6 @@ function applyView() {
 }
 window.addEventListener("resize", () => { if (!$("paint").hidden && W) fitView(); });
 $("bFit").onclick = fitView;
-
-/* 결 무늬(색연필·크레파스) */
-const patCache = new Map();
-function grain(tool, color) {
-  const key = tool + color;
-  if (patCache.has(key)) return patCache.get(key);
-  const cell = tool === "crayon" ? 3 : 2, n = 40, dens = tool === "crayon" ? 0.72 : 0.6;
-  const c = document.createElement("canvas");
-  c.width = c.height = n * cell;
-  const x = c.getContext("2d");
-  x.fillStyle = color;
-  for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++) {
-    let p = Math.random();
-    if (tool === "crayon") p -= (Math.sin(yy * 0.9) * 0.12);   // 크레파스 가로 결
-    if (p < dens) x.fillRect(xx * cell, yy * cell, cell, cell);
-  }
-  const pat = sctx.createPattern(c, "repeat");
-  patCache.set(key, pat);
-  return pat;
-}
 
 /* 그리기 */
 const toolOf = (id) => TOOLS.find((t) => t.id === id);
@@ -271,19 +250,14 @@ function drawSeg(a, b, c) {
   ctx.lineCap = ctx.lineJoin = "round";
   ctx.lineWidth = w;
   if (t.id === "eraser") { ctx.globalCompositeOperation = "destination-out"; ctx.strokeStyle = "#000"; }
-  else if (t.id === "pencil" || t.id === "crayon") ctx.strokeStyle = grain(t.id, st.color);
-  else ctx.strokeStyle = st.color;
-  if (t.id === "marker") ctx.lineCap = "square";
+  else if (t.id === "rainbow") {
+    stroke.hue = ((stroke.hue ?? Math.random() * 360) + Math.hypot(c.x - a.x, c.y - a.y) * 0.45) % 360;
+    ctx.strokeStyle = `hsl(${stroke.hue.toFixed(1)},92%,56%)`;
+  } else ctx.strokeStyle = st.color;
   ctx.beginPath();
   ctx.moveTo(a.x, a.y);
   ctx.quadraticCurveTo(b.x, b.y, c.x, c.y);
   ctx.stroke();
-  if (t.id === "crayon") {      // 가장자리 거칠게
-    ctx.globalAlpha = 0.5;
-    ctx.lineWidth = w * 1.15;
-    ctx.strokeStyle = grain("crayon", st.color);
-    ctx.stroke();
-  }
   ctx.restore();
 }
 /* 반짝이: 색 젤 바탕 + 빛 받는 각도가 제각각인 금속 조각 + 깜빡이는 별빛(아래 twinkle) */
@@ -415,7 +389,7 @@ function endStroke() {
     pctx.drawImage(cStroke, 0, 0);
     pctx.restore();
   }
-  if (bb && sparkles.length && id !== "glitter" && id !== "marker") {
+  if (bb && sparkles.length && id !== "glitter") {
     // 지우개로 지운 곳, 다른 펜으로 덮은 곳의 별빛은 끔
     const src = id === "eraser" ? pctx : sctx, dd = src.getImageData(bb.x, bb.y, bb.w, bb.h).data;
     dropSparkles((q) => {
@@ -581,7 +555,7 @@ function beginGesture(list) {
 }
 
 area.addEventListener("pointerdown", (e) => {
-  if (e.target.closest(".fit")) return;
+  if (e.target.closest(".fit,.mini")) return;
   try { area.setPointerCapture(e.pointerId); } catch (err) {}
   const now = performance.now();
   const p = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: now, type: e.pointerType, palm: false, moved: 0 };
@@ -721,6 +695,7 @@ $("bBack").onclick = async () => {
 };
 $("bRef").onclick = () => $("refBox").hidden = false;
 $("refBox").onclick = () => $("refBox").hidden = true;
+$("bMini").onclick = () => $("refBox").hidden = false;
 $("bClear").onclick = () => ask(IC.clear, async () => {
   const before = pctx.getImageData(0, 0, W, H), spB = sparkles;
   pctx.clearRect(0, 0, W, H);

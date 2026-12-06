@@ -1,5 +1,5 @@
 // 오프라인용 — 처음 열 때 도안까지 모두 받아 두고, 그다음엔 인터넷 없이도 열린다.
-const VER = "v3";
+const VER = "v4";
 const SHELL = ["./", "index.html", "style.css", "app.js", "pages.json", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
