@@ -168,7 +168,8 @@ async function openPage(p) {
   $("paint").hidden = false;
   undoStack = []; redoStack = []; dirty = false;
   W = p.w; H = p.h;
-  for (const c of [cPaint, cStroke]) { c.width = W; c.height = H; }
+  for (const c of [cPaint, cStroke, cTw]) { c.width = W; c.height = H; }
+  sparkles = [];
   stage.style.width = W + "px";
   stage.style.height = H + "px";
   pctx.clearRect(0, 0, W, H);
@@ -180,11 +181,13 @@ async function openPage(p) {
   if (w && w.paint) {
     const bmp = await createImageBitmap(w.paint).catch(() => null);
     if (bmp) pctx.drawImage(bmp, 0, 0, W, H);
+    if (Array.isArray(w.sp)) sparkles = w.sp;
   }
   $("refImg").src = p.ref ? `img/ref/${p.id}.jpg` : "";
   $("bRef").hidden = !p.ref;
   fitView();
   syncChrome();
+  kickTw();
 }
 function buildBarrier() {
   // 물감통이 넘지 못하는 선: 선 그림의 불투명도
@@ -252,7 +255,7 @@ function pressureW(e) {
 function beginStroke(p, e) {
   const t = toolOf(st.tool);
   stroke = { tool: t, last: p, mid: p, bbox: { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }, base: strokeWidth(),
-    pen: !!e && e.pointerType === "pen", before: pctx.getImageData(0, 0, W, H) };
+    pen: !!e && e.pointerType === "pen", before: pctx.getImageData(0, 0, W, H), sp: [], spB: sparkles };
   stroke.w = stroke.base * pressureW(e);
   cStroke.style.opacity = t.alpha;
   sctx.clearRect(0, 0, W, H);
@@ -283,27 +286,112 @@ function drawSeg(a, b, c) {
   }
   ctx.restore();
 }
+/* 반짝이: 색 젤 바탕 + 빛 받는 각도가 제각각인 금속 조각 + 깜빡이는 별빛(아래 twinkle) */
 function glitter(a, c, w) {
   const d = Math.hypot(c.x - a.x, c.y - a.y);
-  // 굵기에 비례한 크기의 알갱이를 촘촘히(한 번 지날 때 띠의 절반쯤 덮게)
-  const n = Math.max(6, Math.round(d * w / 90) + 4);
+  // 1) 젤 바탕(띠보다 조금 좁게 → 가장자리는 조각이 삐져나와 거칠게)
+  sctx.save();
+  sctx.lineCap = "round";
+  sctx.lineWidth = w * 0.82;
+  sctx.strokeStyle = shade(st.color, -0.08);
+  sctx.beginPath(); sctx.moveTo(a.x, a.y); sctx.lineTo(c.x, c.y); sctx.stroke();
+  sctx.restore();
+  // 2) 금속 조각: 네모 조각을 돌려 촘촘히, 밝기를 조각마다 다르게(어두운 면~빛 받은 면)
+  const fs = Math.max(2.2, w * 0.075);
+  const n = Math.min(240, Math.ceil((d + fs) * w / (fs * fs) * 0.95));
   for (let i = 0; i < n; i++) {
     const t = Math.random(), x = a.x + (c.x - a.x) * t, y = a.y + (c.y - a.y) * t;
-    const ang = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * w / 2;
+    const ang = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * w * 0.52;
     const px = x + Math.cos(ang) * rr, py = y + Math.sin(ang) * rr;
     const k = Math.random();
-    sctx.fillStyle = k < 0.15 ? "#FFFFFF" : k < 0.32 ? shade(st.color, 0.45) : k < 0.5 ? shade(st.color, -0.3) : st.color;
-    if (Math.random() < 0.1) star(px, py, w * (0.12 + Math.random() * 0.12));
-    else { sctx.beginPath(); sctx.arc(px, py, w * (0.03 + Math.random() * 0.05), 0, Math.PI * 2); sctx.fill(); }
+    if (k < 0.08) sctx.fillStyle = "#FFFFFF";
+    else {
+      const L = Math.random() * 2 - 1, l = Math.sign(L) * Math.pow(Math.abs(L), 0.8);
+      sctx.fillStyle = shade(st.color, l > 0 ? l * 0.85 : l * 0.6);
+    }
+    const s = fs * (0.6 + Math.random() * 0.8) / 2, an = Math.random() * Math.PI;
+    const ux = Math.cos(an) * s, uy = Math.sin(an) * s;
+    sctx.beginPath();
+    sctx.moveTo(px + ux - uy, py + uy + ux); sctx.lineTo(px - ux - uy, py - uy + ux);
+    sctx.lineTo(px - ux + uy, py - uy - ux); sctx.lineTo(px + ux + uy, py + uy - ux);
+    sctx.closePath(); sctx.fill();
   }
+  // 3) 별빛 자리(굵기의 절반 갈 때마다 하나)
+  stroke.spAcc = (stroke.spAcc || 0) + d;
+  const gap = Math.max(8, w * 0.5);
+  if (!stroke.sp.length) stroke.spAcc = gap;
+  while (stroke.spAcc >= gap) {
+    stroke.spAcc -= gap;
+    const t = Math.random(), ang = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * w * 0.42;
+    stroke.sp.push({ x: Math.round(a.x + (c.x - a.x) * t + Math.cos(ang) * rr), y: Math.round(a.y + (c.y - a.y) * t + Math.sin(ang) * rr),
+      r: Math.round(Math.max(7, w * (0.22 + Math.random() * 0.25))), ph: +(Math.random() * 6.28).toFixed(2),
+      sp: +(1.6 + Math.random() * 2.6).toFixed(2), c: st.color });
+  }
+  kickTw();
 }
-function star(x, y, r) {
-  sctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const rr = i % 2 ? r * 0.3 : r, an = i * Math.PI / 4;
-    sctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr);
+
+/* 깜빡이는 별빛 — 칠한 그림과 따로 저장(빛만 켜졌다 꺼짐) */
+const cTw = $("cTw"), tctx = cTw.getContext("2d");
+let sparkles = [];
+const MAX_SP = 1400;
+const spriteCache = new Map();
+function sprite(color) {
+  if (spriteCache.has(color)) return spriteCache.get(color);
+  const S = 64, h = S / 2, c = document.createElement("canvas");
+  c.width = c.height = S;
+  const x = c.getContext("2d");
+  const n = parseInt(color.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const glow = x.createRadialGradient(h, h, 0, h, h, h * 0.55);
+  glow.addColorStop(0, "rgba(255,255,255,1)");
+  glow.addColorStop(0.25, `rgba(${Math.min(255, r + 120)},${Math.min(255, g + 120)},${Math.min(255, b + 120)},.8)`);
+  glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  x.fillStyle = glow; x.fillRect(0, 0, S, S);
+  // 네 갈래 빛줄기(가로세로 길게, 대각선 짧게)
+  x.globalCompositeOperation = "lighter";
+  for (const [len, wd, rot] of [[h, 2.2, 0], [h, 2.2, Math.PI / 2], [h * 0.45, 1.4, Math.PI / 4], [h * 0.45, 1.4, -Math.PI / 4]]) {
+    x.save(); x.translate(h, h); x.rotate(rot);
+    const lg = x.createLinearGradient(-len, 0, len, 0);
+    lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(0.5, "rgba(255,255,255,1)"); lg.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = lg;
+    x.beginPath(); x.moveTo(-len, 0); x.lineTo(0, -wd); x.lineTo(len, 0); x.lineTo(0, wd); x.closePath(); x.fill();
+    x.restore();
   }
-  sctx.closePath(); sctx.fill();
+  spriteCache.set(color, c);
+  return c;
+}
+function drawSparkles(ctx, list, time, still) {
+  for (const s of list) {
+    let a;
+    if (still) a = ((s.ph * 7919) % 1 + 1) % 1 < 0.35 ? 0.5 + ((s.ph * 104729) % 0.5) : 0;   // 사진: 일부만 고정
+    else {
+      const v = Math.sin(time * s.sp + s.ph);
+      if (v < 0.55) continue;
+      a = Math.pow((v - 0.55) / 0.45, 1.6);
+    }
+    if (a <= 0.02) continue;
+    const r = s.r * (0.55 + 0.6 * a);
+    ctx.globalAlpha = Math.min(1, a * 1.1);
+    ctx.drawImage(sprite(s.c), s.x - r, s.y - r, r * 2, r * 2);
+  }
+  ctx.globalAlpha = 1;
+}
+let twRaf = 0, twLast = 0;
+function twLoop(t) {
+  twRaf = 0;
+  const live = stroke && stroke.sp && stroke.sp.length ? sparkles.concat(stroke.sp) : sparkles;
+  if ($("paint").hidden || document.hidden || !live.length) { tctx.clearRect(0, 0, W, H); return; }
+  if (t - twLast > 40) {          // 초당 25번이면 충분
+    twLast = t;
+    tctx.clearRect(0, 0, W, H);
+    drawSparkles(tctx, live, t / 1000, false);
+  }
+  twRaf = requestAnimationFrame(twLoop);
+}
+function kickTw() { if (!twRaf) twRaf = requestAnimationFrame(twLoop); }
+// 칠한 데가 바뀌면(지우개·다른 펜으로 덮음·물감통) 그 자리 별빛은 끔
+function dropSparkles(test) {
+  const keep = sparkles.filter((s) => !test(s));
+  if (keep.length !== sparkles.length) sparkles = keep;
 }
 function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16);
@@ -320,21 +408,34 @@ function moveStroke(p, e) {
 function endStroke() {
   if (!stroke) return;
   drawSeg(stroke.mid, stroke.last, stroke.last);
-  if (stroke.tool.id !== "eraser") {
+  const id = stroke.tool.id, bb = clampBox(stroke.bbox);
+  if (id !== "eraser") {
     pctx.save();
     pctx.globalAlpha = stroke.tool.alpha;
     pctx.drawImage(cStroke, 0, 0);
     pctx.restore();
   }
+  if (bb && sparkles.length && id !== "glitter" && id !== "marker") {
+    // 지우개로 지운 곳, 다른 펜으로 덮은 곳의 별빛은 끔
+    const src = id === "eraser" ? pctx : sctx, dd = src.getImageData(bb.x, bb.y, bb.w, bb.h).data;
+    dropSparkles((q) => {
+      if (q.x < bb.x || q.y < bb.y || q.x >= bb.x + bb.w || q.y >= bb.y + bb.h) return false;
+      const al = dd[((q.y - bb.y) * bb.w + (q.x - bb.x)) * 4 + 3];
+      return id === "eraser" ? al < 40 : al > 100;
+    });
+  }
+  if (stroke.sp.length) sparkles = sparkles.concat(stroke.sp).slice(-MAX_SP);
   sctx.clearRect(0, 0, W, H);
-  pushUndo(stroke.before, stroke.bbox);
+  pushUndo(stroke.before, stroke.bbox, stroke.spB);
   stroke = null;
+  kickTw();
 }
 function cancelStroke() {
   if (!stroke) return;
   sctx.clearRect(0, 0, W, H);
   if (stroke.tool.id === "eraser") pctx.putImageData(stroke.before, 0, 0);
   stroke = null;
+  kickTw();
 }
 
 /* 되돌리기: 바뀐 사각형만 앞뒤로 보관 */
@@ -348,17 +449,17 @@ function cropImageData(full, b) {
   for (let y = 0; y < b.h; y++) d.set(s.subarray(((b.y + y) * W + b.x) * 4, ((b.y + y) * W + b.x + b.w) * 4), y * b.w * 4);
   return out;
 }
-function pushUndo(beforeFull, bbox) {
+function pushUndo(beforeFull, bbox, spB = sparkles) {
   const b = clampBox(bbox);
   if (!b) return;
-  undoStack.push({ b, before: cropImageData(beforeFull, b), after: pctx.getImageData(b.x, b.y, b.w, b.h) });
+  undoStack.push({ b, before: cropImageData(beforeFull, b), after: pctx.getImageData(b.x, b.y, b.w, b.h), spB, spA: sparkles });
   if (undoStack.length > 40) undoStack.shift();
   redoStack = [];
   changed();
 }
 function changed() { dirty = true; syncChrome(); clearTimeout(saveTimer); saveTimer = setTimeout(saveWork, 1500); }
-$("bUndo").onclick = () => { const u = undoStack.pop(); if (!u) return; pctx.putImageData(u.before, u.b.x, u.b.y); redoStack.push(u); changed(); };
-$("bRedo").onclick = () => { const u = redoStack.pop(); if (!u) return; pctx.putImageData(u.after, u.b.x, u.b.y); undoStack.push(u); changed(); };
+$("bUndo").onclick = () => { const u = undoStack.pop(); if (!u) return; pctx.putImageData(u.before, u.b.x, u.b.y); if (u.spB) sparkles = u.spB; redoStack.push(u); changed(); kickTw(); };
+$("bRedo").onclick = () => { const u = redoStack.pop(); if (!u) return; pctx.putImageData(u.after, u.b.x, u.b.y); if (u.spA) sparkles = u.spA; undoStack.push(u); changed(); kickTw(); };
 
 /* 물감통: 선으로 막힌 칸 채우기 */
 function bucket(p) {
@@ -422,7 +523,9 @@ function bucket(p) {
     }
   }
   pctx.putImageData(img, b.x, b.y);
-  undoStack.push({ b, before, after: img });
+  const spB = sparkles;
+  dropSparkles((q) => q.x >= 0 && q.y >= 0 && q.x < W && q.y < H && mask[q.y * W + q.x]);
+  undoStack.push({ b, before, after: img, spB, spA: sparkles });
   if (undoStack.length > 40) undoStack.shift();
   redoStack = [];
   changed();
@@ -582,8 +685,9 @@ async function saveWork() {
   x.fillStyle = "#fff"; x.fillRect(0, 0, th.width, th.height);
   x.drawImage(cPaint, 0, 0, th.width, th.height);
   x.drawImage(imgLine, 0, 0, th.width, th.height);
+  if (sparkles.length) { x.save(); x.scale(th.width / W, th.height / H); drawSparkles(x, sparkles, 0, true); x.restore(); }
   const thumb = await new Promise((ok) => th.toBlob(ok, "image/jpeg", 0.85));
-  await DB.put(pid, { paint, thumb, t: Date.now() });
+  await DB.put(pid, { paint, thumb, sp: sparkles, t: Date.now() });
 }
 function composite() {
   const c = document.createElement("canvas");
@@ -592,6 +696,7 @@ function composite() {
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
   x.drawImage(cPaint, 0, 0);
   x.drawImage(imgLine, 0, 0, W, H);
+  drawSparkles(x, sparkles, 0, true);     // 사진에는 별빛 몇 개를 반짝인 채로
   return c;
 }
 $("bSave").onclick = async () => {
@@ -617,9 +722,10 @@ $("bBack").onclick = async () => {
 $("bRef").onclick = () => $("refBox").hidden = false;
 $("refBox").onclick = () => $("refBox").hidden = true;
 $("bClear").onclick = () => ask(IC.clear, async () => {
-  const before = pctx.getImageData(0, 0, W, H);
+  const before = pctx.getImageData(0, 0, W, H), spB = sparkles;
   pctx.clearRect(0, 0, W, H);
-  pushUndo(before, { x0: 0, y0: 0, x1: W, y1: H });
+  sparkles = [];
+  pushUndo(before, { x0: 0, y0: 0, x1: W, y1: H }, spB);
 });
 function ask(icon, yes) {
   $("askText").innerHTML = icon;
@@ -630,7 +736,7 @@ function ask(icon, yes) {
 function swatchToast(hex) { toast(`<i class="tsw" style="background:${hex}"></i>`); }
 let toastT;
 function toast(html) { const el = $("toast"); el.innerHTML = html; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2000); }
-document.addEventListener("visibilitychange", () => { if (document.hidden) saveWork(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveWork(); else kickTw(); });
 
 document.querySelector('.tab[data-tab="all"]').innerHTML = IC.all;
 document.querySelector('.tab[data-tab="mine"]').innerHTML = IC.heart;
