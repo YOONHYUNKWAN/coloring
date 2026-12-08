@@ -257,14 +257,24 @@ function pressureW(e) {
   if (!e || e.pointerType !== "pen" || !e.pressure) return 1;
   return 0.35 + 1.15 * Math.min(1, e.pressure);
 }
+// 빠르게 긋다 펜이 아주 잠깐 들렸다 바로 옆에 다시 닿으면(0.08초 안) 한 획으로 잇는다
+const JOIN_MS = 80, JOIN_PX = 30;
+let lastPen = null;
 function beginStroke(p, e) {
-  const t = toolOf(st.tool);
+  const t = toolOf(st.tool), pen = !!e && e.pointerType === "pen", j = lastPen;
+  const join = pen && j && performance.now() - j.t < JOIN_MS && j.tool === t.id && j.color === st.color && j.size === st.size
+    && undoStack.length === j.undoLen && Math.hypot(p.x - j.p.x, p.y - j.p.y) * view.s < JOIN_PX;
+  lastPen = null;
   stroke = { tool: t, last: p, mid: p, bbox: { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }, base: strokeWidth(),
-    pen: !!e && e.pointerType === "pen", before: pctx.getImageData(0, 0, W, H), sp: [], spB: sparkles };
+    pen, before: join ? j.before : pctx.getImageData(0, 0, W, H), sp: [], spB: sparkles };
   stroke.w = stroke.base * pressureW(e);
   cStroke.style.opacity = t.alpha;
   sctx.clearRect(0, 0, W, H);
-  drawSeg(p, p, p);
+  if (join) {
+    undoStack.pop();                       // 앞 획과 합쳐서 되돌리기 한 번에
+    stroke.bbox = { ...j.bbox }; stroke.spB = j.spB; stroke.hue = j.hue; stroke.w = j.w;
+    drawSeg(j.p, j.p, p);                  // 들렸던 틈을 메움
+  } else drawSeg(p, p, p);
 }
 function drawSeg(a, b, c) {
   // a→c 를 b 를 조절점으로 하는 곡선(부드럽게)
@@ -427,9 +437,13 @@ function endStroke() {
   if (stroke.sp.length) sparkles = sparkles.concat(stroke.sp).slice(-MAX_SP);
   sctx.clearRect(0, 0, W, H);
   pushUndo(stroke.before, stroke.bbox, stroke.spB);
+  lastPenEnd = performance.now();
+  lastPen = stroke.pen ? { t: lastPenEnd, p: stroke.last, before: stroke.before, bbox: { ...stroke.bbox }, spB: stroke.spB,
+    hue: stroke.hue, w: stroke.w, tool: id, color: st.color, size: st.size, undoLen: undoStack.length } : null;
   stroke = null;
   kickTw();
 }
+let lastPenEnd = 0;
 function cancelStroke() {
   if (!stroke) return;
   sctx.clearRect(0, 0, W, H);
@@ -539,7 +553,7 @@ function bucket(p) {
      · 기기가 터치 넓이를 알려 주면 넓게 닿은 것(35px 넘음)은 손바닥
    - 두 손가락 톡 = 되돌리기, 세 손가락 톡 = 다시
    - 칠한 곳을 0.6초 길게 누르기 = 그 색 고르기(스포이트) */
-const GESTURE_MS = 150, TAP_MS = 320, PALM_PX = 35, HOLD_MS = 600;
+const GESTURE_MS = 150, TAP_MS = 320, PALM_PX = 35, HOLD_MS = 600, PEN_HOLD_MS = 900;
 let penMode = localStorage.getItem("coloring.pen") === "1";
 const ptrs = new Map();          // id → {x,y,sx,sy,t,type,palm,moved}
 let mode = "idle", drawId = null, gest = null, holdTimer = null;
@@ -554,12 +568,13 @@ function startDraw(e) {
   else { mode = "draw"; beginStroke(canvasPt(e), e); }
   if (st.tool !== "eraser") {
     const id = e.pointerId;
-    holdTimer = setTimeout(() => holdPick(id), HOLD_MS);
+    // 펜은 그리다 잠깐 멈추는 일이 많아 더 오래·더 가만히 있어야 스포이트
+    holdTimer = setTimeout(() => holdPick(id), e.pointerType === "pen" ? PEN_HOLD_MS : HOLD_MS);
   }
 }
 function holdPick(id) {
   const p = ptrs.get(id);
-  if (!p || id !== drawId || p.moved > 8) return;
+  if (!p || id !== drawId || p.moved > (p.type === "pen" ? 3 : 8)) return;
   const c = canvasPt({ clientX: p.x, clientY: p.y });
   const x = Math.round(c.x), y = Math.round(c.y);
   if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -577,6 +592,7 @@ function beginGesture(list) {
   mode = "gesture";
   const [a, b] = [list[0][1], list[1][1]];
   gest = { ids: list.slice(0, 2).map(([id]) => id), n: list.length, t0: performance.now(), move: 0,
+    sync: Math.abs(a.t - b.t) < GESTURE_MS,   // 두 손가락이 거의 동시에 닿았나(손바닥은 따로따로 닿음)
     d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, s: view.s, tx: view.tx, ty: view.ty };
 }
 
@@ -589,8 +605,13 @@ area.addEventListener("pointerdown", (e) => {
 
   if (e.pointerType === "pen") {                // 펜이 언제나 우선
     if (!penMode) { penMode = true; localStorage.setItem("coloring.pen", "1"); }
-    if (mode === "draw") cancelStroke();
-    for (const q of ptrs.values()) if (q !== p) q.palm = true;
+    if (mode === "draw") {
+      // 앞 펜 획의 '뗌' 신호를 기기가 놓친 경우: 지우지 말고 그대로 마무리. 손가락 획이면 손바닥이라 취소
+      const prev = ptrs.get(drawId);
+      if (prev && prev.type === "pen") endStroke(); else cancelStroke();
+    }
+    clearTimeout(holdTimer);
+    for (const [id, q] of ptrs) if (q !== p) { if (q.type === "pen") ptrs.delete(id); else q.palm = true; }   // 펜은 하나뿐: 남은 옛 펜 기록은 버림
     startDraw(e);
     return;
   }
@@ -656,7 +677,10 @@ function up(e) {
   }
   if (mode === "gesture") {
     if (liveTouches().length === 0) {
-      if (performance.now() - gest.t0 < TAP_MS && gest.move < 15) (gest.n >= 3 ? $("bRedo") : $("bUndo")).click();
+      const now = performance.now();
+      // 펜 모드에선 손바닥이 톡 닿았다 떨어진 것을 되돌리기로 보지 않게: 동시에 닿았고, 방금 펜 획을 끝낸 직후가 아닐 때만
+      const palmish = penMode && (!gest.sync || now - lastPenEnd < 700);
+      if (!palmish && now - gest.t0 < TAP_MS && gest.move < 15) (gest.n >= 3 ? $("bRedo") : $("bUndo")).click();
       mode = "idle"; gest = null;
     }
   }
@@ -664,11 +688,16 @@ function up(e) {
 }
 area.addEventListener("pointerup", up);
 area.addEventListener("pointercancel", (e) => {
-  if (e.pointerId === drawId && mode === "draw") cancelStroke();
-  if (e.pointerId === drawId) { drawId = null; clearTimeout(holdTimer); }
+  // 시스템이 펜 획을 끊어도 그린 데까지는 남김(손가락은 손바닥일 수 있어 취소)
+  if (e.pointerId === drawId && mode === "draw") { if (e.pointerType === "pen") endStroke(); else cancelStroke(); }
+  if (e.pointerId === drawId) { drawId = null; clearTimeout(holdTimer); if (mode !== "gesture") mode = "idle"; }
   ptrs.delete(e.pointerId);
   if (!ptrs.size) { mode = "idle"; gest = null; }
 });
+// 아이패드 손글씨(Scribble)·돋보기·스크롤이 애플펜슬 입력을 가로채 획이 끊기는 것 막기
+for (const ev of ["touchstart", "touchmove"]) area.addEventListener(ev, (e) => {
+  if (!e.target.closest(".fit,.mini")) e.preventDefault();
+}, { passive: false });
 document.addEventListener("gesturestart", (e) => e.preventDefault());
 document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
 area.addEventListener("contextmenu", (e) => e.preventDefault());
